@@ -1,0 +1,4 @@
+interface:
+  display_name: "Multica Coordination"
+  short_description: "Delegate work and resume on verified Multica events"
+  default_prompt: "Use $multica-coordination to move my assigned Multica issue forward and return one verified result."
