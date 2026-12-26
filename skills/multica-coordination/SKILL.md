@@ -25,11 +25,15 @@ Make the shortest reliable path to the requested result your default. Use native
 
 ## Own the return
 
+**End your turn when only another agent or external job can move the work forward.** Finish independent work first. Never hold a turn open with sleeps, repeated status reads, log tails or a local watcher. Avoid scheduling model check-ins or assigning another agent just to monitor progress.
+
+Use a native handoff or a service hook for completion or failure. Add a one-shot Multica wakeup only for an outcome that still requires a decision. If the event can be missed, use an existing background check that runs without a model and only signals actionable changes. If no return path exists, report that gap once.
+
 The specialist encountering a dependency owns its resolution. Fix the issue directly within scope or request the smallest missing capability from the actual service owner. Try an existing authorized path before asking for new access. Trace open dependencies before delegating. If the proposed owner already waits for this outcome, split out an independent prerequisite or report the cycle once.
 
 1. Inspect the producer's exact task, current state, result and existing returns.
-2. Reconcile available evidence immediately. Prefer native dependency and failure returns. For any uncovered decision, arrange a one-shot wakeup on the waiting owner's issue. Cover Review and Blocked when either requires action. Match exact task events on the same issue. For cross-issue status conditions, include the expected task ID in the instruction.
-3. Verify the wait and recheck for a result that arrived during setup. While a producer and return exist, keep the step in progress and end the turn. No polling, progress nudges or idle model turns.
+2. Reconcile available evidence immediately. Put any necessary wakeup on the waiting owner's issue. Cover Review and Blocked when either requires action. Match exact task events on the same issue. For cross-issue status conditions, include the expected task ID in the instruction.
+3. Verify the wait and recheck for a result that arrived during setup. While a producer and return exist, keep the step in progress and end the turn after the required reply.
 4. On waking, reconcile every ready result, retire only superseded waits and resume once. Check positive evidence. A transition, cancellation or completed run alone cannot prove acceptance.
 
 ## Recover and report

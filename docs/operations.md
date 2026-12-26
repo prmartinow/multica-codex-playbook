@@ -35,6 +35,10 @@ Before a status change that will wake another agent, publish and verify the task
 
 ## Decide when to return
 
+A wakeup can be tied to a result or a clock. For a build, use the completion event for that run and check its outcome. For another agent, use the result or failure that lets the waiting owner act. Skip periodic “is it done?” turns. Keep real deadlines separate from progress checks.
+
+Verify the return once, finish independent work and end the turn. If an event goes missing, a background service can reconcile the operation ID without invoking a model for unchanged state. Avoid duplicating an existing return with another watcher.
+
 | Situation | Mechanism |
 | --- | --- |
 | Independent checks | Separate ready children in the same stage |
