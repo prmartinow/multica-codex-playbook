@@ -15,15 +15,23 @@ multica issue assign "$CHILD" --to-id "$AGENT_ID" --no-start
 multica issue runs "$CHILD" --output json
 ```
 
-If it is still untriggered, the coordinator posts **one** agent mention. Example for the clarification step, where the child already contains the calculation issue ID.
+If it is still untriggered, the coordinator posts **one** agent mention. For the clarification step below, the child already contains the calculation issue ID. Use a fresh file in the task working directory, with the actual agent ID substituted. Keep the same idempotency key for the same logical clarification.
 
 ```bash
-multica issue comment add "$CHILD" \
-  --content "[@Analyst](mention://agent/$AGENT_ID) Verify the unit from the cited calculation issue. Return the unit and source here for Editor review." \
+(
+set -eu
+: "${CHILD:?Set the clarification issue ID}" "${AGENT_ID:?Set the Analyst agent ID}"
+body=$(mktemp ./clarification.XXXXXXXX)
+trap 'rm -f -- "$body"' EXIT
+printf '%s\n' "[@Analyst](mention://agent/$AGENT_ID) Verify the unit from the cited calculation issue. Return the unit and source here for Editor review." > "$body"
+multica issue comment add "$CHILD" --content-file "$body" \
   --idempotency-key "unit-check-$CHILD"
+)
 ```
 
-Inspect the resulting run for the correct assignee and originating delegation. If a mention was rejected or delivered ambiguously, inspect the first attempt. Never combine this sequence with an ordinary assignment that already launched work. The silent flag shown above belongs to assignment. Create issues unassigned instead of relying on a creation flag.
+Inspect the resulting run for the correct assignee and originating delegation. If a mention was rejected or delivered ambiguously, inspect the first attempt. Never combine this sequence with an ordinary assignment that already launched work. Create the child unassigned. Check `issue create --help` for your version. The 0.17.4 CLI also supports `--no-start` on creation. It only suppresses that write's launch. It does not suppress later unblocks or comments.
+
+Before a status change that will wake another agent, publish and verify the task-linked receipt, including the correct reply parent. If the runtime posts automatically, follow its delivery contract and avoid a second post. A consumer that sees a state change ahead of the receipt must verify the result before acting.
 
 ## Decide when to return
 
@@ -75,6 +83,9 @@ The cross-issue condition observes **status**, not a particular run. The instruc
 | Worker disconnected after a write | Check the actual remote ref, artifact or service transaction alongside the original run. A missing reply does not prove a missing write. |
 | Child in Review, parent idle | Check the expected producer, receipt and wakeup runs. Reconcile a result already present instead of arming a fresh stale wait. |
 | Dependency needs another service | Delegate the smallest missing capability to its owner. Keep its credentials in place and continue independent work. |
+| Same failed check and unchanged evidence | Check the original operation and its prior attempts. One layer may retry a safe transient fault within bounds. Send one exception if exhausted and name the evidence needed to resume. |
+| A prerequisite points back to its requester | Check the outstanding issues for a cycle. Separate independent work or report the conflicting waits once. |
+| An exclusive operation is already running | Verify the actual resource and owner. Use the service's completion event or native lock. Continue unrelated work. |
 | Two specialists need the same checkout | Create separate worktrees and branches. Integrate through ordinary Git. Coordinate an exclusive deployment separately. |
 
 A retry is a new attempt. Preserve the original records and reconcile by logical operation, including every attempt. If you cannot tell whether a payment, deployment or write landed, hold only that effect. Continue independent work.

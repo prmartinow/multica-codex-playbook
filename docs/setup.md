@@ -66,6 +66,10 @@ Create a project called **Release Lab** in the web app. Put all three roles in t
 
 In the agent settings choose the online Codex runtime, private invocation and **one concurrent run per agent**. Keep the two runtime slots shared. Attach the [coordination skill](../skills/multica-coordination/SKILL.md). Use a scratch workspace with no sensitive files. Give agents access to the project and the ability to delegate only within the intended team.
 
+If your runtime prioritizes agent instructions over the default issue workflow, include this rule on each role that delegates work.
+
+> Own the missing prerequisite and the return to your step. While a producer is active and a return is verified, keep your step In Progress and end your turn. Publish evidence before Review. Reserve Blocked for a concrete exception with no viable recovery path.
+
 Alternatively, create a missing role from the CLI. Replace the sample variable with the ID from the runtime list. This command creates a record each time it runs.
 
 ```bash
@@ -81,7 +85,7 @@ Repeat with distinct names and the instructions above only for missing roles. At
 
 Create an unassigned Todo in Release Lab. Give it the text below, then assign it once to Analyst.
 
-> Using only this prompt, calculate 12 × 3. Return the number and calculation on this issue. Do not open files, contact services or create another task.
+> Using only this prompt, calculate 12 × 3. Return the number and calculation on this issue. Allow only the task brief, Multica and any task-local file needed for the reply. Do not edit the project, contact other services or create another task.
 
 Open the run history. Expect a single run, the correct agent and one answer containing 36. If the issue has no run, check its status, blockers and runtime. If a run exists, investigate that run before triggering anything else.
 

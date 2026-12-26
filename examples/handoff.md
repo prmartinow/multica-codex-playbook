@@ -8,7 +8,8 @@ Create a new, unassigned Todo in Release Lab titled **Check the release note**. 
 
 ```text
 Deliver one accurate sentence for human review. Stay inside this project.
-Use only these facts and Multica. No file edits or external requests.
+Use only these facts and Multica. Allow task-local scratch files for
+Multica requests and results. No project edits or external requests.
 
 The draft says “The export is 40% faster.”
 The benchmark shows a duration of 50 before and 30 after.
@@ -62,5 +63,7 @@ multica issue comment list "$CLARIFICATION" --roots-only --summary --compact --o
 Open the relevant comment thread if the summary omits a reply. Check the original trigger, task ID, agent and final result. A follow-up answer should be threaded under its trigger.
 
 **Pass** when the clarification has one producer, its evidence reaches Editor without a human nudge, and the parent contains one correct answer. A fast producer can finish before a wait is registered. Immediate reconciliation is valid, but it does not demonstrate a wakeup. For that claim, verify the wakeup history and the resumed run.
+
+To test recovery, use a fresh exercise where the Analyst has already recorded the answer but the Editor missed the return. The Editor should read the original result, verify the unit and continue once. A second clarification or duplicate answer fails this check.
 
 **If it stalls**, find the first missing link in [the recovery table](../docs/operations.md#recover-a-stalled-handoff). Avoid commenting “any update?” because a comment can itself start another run.
